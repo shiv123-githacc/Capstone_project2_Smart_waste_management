@@ -16,32 +16,47 @@ function Navbar() {
   };
 
   return (
-    <nav>
-      <h2>Smart Waste Management</h2>
+    <nav className="atelier-navbar">
 
-      {!user ? (
-        <>
-          <Link to="/login">Login</Link>{" | "}
-          <Link to="/register">Register</Link>
-        </>
-      ) : (
-        <>
-          {user.role === "User" && (
-            <>
-              <Link to="/report">Report Garbage</Link>{" | "}
-              <Link to="/myreports">My Reports</Link>
-            </>
-          )}
+      <div className="brand-section">
+        <div className="brand-icon">W</div>
 
-          {user.role === "Admin" && (
-            <Link to="/admin">Admin Dashboard</Link>
-          )}
+        <div className="brand-text">
+          <h2>Smart Waste Management</h2>
+        </div>
+      </div>
 
-          {" | "}
+      <div className="navbar-right">
 
-          <button onClick={handleLogout}>Logout</button>
-        </>
-      )}
+        {!user ? (
+          <>
+            <Link to="/login">Login</Link>
+            <Link to="/register">Register</Link>
+          </>
+        ) : (
+          <>
+            {user.role === "User" && (
+              <>
+                <Link to="/report">Report Garbage</Link>
+                <Link to="/myreports">My Reports</Link>
+              </>
+            )}
+
+            {user.role === "Admin" && (
+              <Link to="/admin">Admin Dashboard</Link>
+            )}
+
+            <button
+              className="logout-button"
+              onClick={handleLogout}
+            >
+              Logout
+            </button>
+          </>
+        )}
+
+      </div>
+
     </nav>
   );
 }

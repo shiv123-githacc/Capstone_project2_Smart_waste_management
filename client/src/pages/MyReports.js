@@ -1,44 +1,46 @@
 
-import React, { useEffect, useState, useCallback } from "react";import { useNavigate } from "react-router-dom";
+import React, { useEffect, useState, useCallback } from "react";
+import { useNavigate } from "react-router-dom";
 
 function MyReports() {
   const navigate = useNavigate();
 
   const [reports, setReports] = useState([]);
   const [message, setMessage] = useState("");
+  const [editingReport, setEditingReport] = useState(null);
 
   const token = localStorage.getItem("token");
 
   const fetchReports = useCallback(async () => {
-  try {
-    const response = await fetch(
-      "http://localhost:5000/api/reports/myreports",
-      {
-        headers: {
-          "Authorization": `Bearer ${token}`
+    try {
+      const response = await fetch(
+        "http://localhost:5000/api/reports/myreports",
+        {
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
         }
+      );
+
+      const data = await response.json();
+
+      if (response.ok) {
+        setReports(data);
+      } else {
+        setMessage(data.message || "Failed to fetch reports");
       }
-    );
-
-    const data = await response.json();
-
-    if (response.ok) {
-      setReports(data);
-    } else {
-      setMessage(data.message || "Failed to fetch reports");
+    } catch (error) {
+      setMessage("Server connection failed");
     }
-  } catch (error) {
-    setMessage("Server connection failed");
-  }
-}, [token]);
+  }, [token]);
 
   useEffect(() => {
-  if (!token) {
-    navigate("/login");
-  } else {
-    fetchReports();
-  }
-}, [token, navigate, fetchReports]);
+    if (!token) {
+      navigate("/login");
+    } else {
+      fetchReports();
+    }
+  }, [token, navigate, fetchReports]);
 
   const handleDelete = async (id) => {
     if (!window.confirm("Are you sure you want to delete this report?")) {
@@ -51,7 +53,7 @@ function MyReports() {
         {
           method: "DELETE",
           headers: {
-            "Authorization": `Bearer ${token}`
+            Authorization: `Bearer ${token}`
           }
         }
       );
@@ -69,59 +71,47 @@ function MyReports() {
     }
   };
 
-  const handleEdit = async (report) => {
-    const newArea = window.prompt("Enter updated area:", report.area);
+  const handleEdit = (report) => {
+    setEditingReport({
+      _id: report._id,
+      area: report.area,
+      landmark: report.landmark,
+      description: report.description,
+      wasteType: report.wasteType
+    });
 
-    if (newArea === null || !newArea.trim()) {
-      return;
-    }
+    setMessage("");
+  };
 
-    const newLandmark = window.prompt(
-      "Enter updated landmark:",
-      report.landmark
-    );
+  const handleChange = (e) => {
+    setEditingReport({
+      ...editingReport,
+      [e.target.name]: e.target.value
+    });
+  };
 
-    if (newLandmark === null || !newLandmark.trim()) {
-      return;
-    }
+  const handleUpdate = async (e) => {
+    e.preventDefault();
 
-    const newDescription = window.prompt(
-      "Enter updated description:",
-      report.description
-    );
-
-    if (newDescription === null || newDescription.trim().length < 10) {
-      alert("Description must contain at least 10 characters.");
-      return;
-    }
-
-    const newWasteType = window.prompt(
-      "Enter waste type (Household, Plastic, Construction, Other):",
-      report.wasteType
-    );
-
-    if (
-      newWasteType === null ||
-      !["Household", "Plastic", "Construction", "Other"].includes(newWasteType)
-    ) {
-      alert("Please enter a valid waste type.");
+    if (editingReport.description.trim().length < 10) {
+      setMessage("Description must contain at least 10 characters.");
       return;
     }
 
     try {
       const response = await fetch(
-        `http://localhost:5000/api/reports/${report._id}`,
+        `http://localhost:5000/api/reports/${editingReport._id}`,
         {
           method: "PUT",
           headers: {
             "Content-Type": "application/json",
-            "Authorization": `Bearer ${token}`
+            Authorization: `Bearer ${token}`
           },
           body: JSON.stringify({
-            area: newArea,
-            landmark: newLandmark,
-            description: newDescription,
-            wasteType: newWasteType
+            area: editingReport.area,
+            landmark: editingReport.landmark,
+            description: editingReport.description,
+            wasteType: editingReport.wasteType
           })
         }
       );
@@ -130,6 +120,7 @@ function MyReports() {
 
       if (response.ok) {
         setMessage("Report updated successfully!");
+        setEditingReport(null);
         fetchReports();
       } else {
         setMessage(data.message || "Update failed");
@@ -140,60 +131,141 @@ function MyReports() {
   };
 
   return (
-    <div>
-      <h2>My Waste Reports</h2>
+    <div className="dashboard-page">
+      <div className="dashboard-container">
 
-      <p>{message}</p>
+        <h2 className="section-heading">My Waste Reports</h2>
 
-      {reports.length === 0 ? (
-        <p>No reports found.</p>
-      ) : (
-        <table border="1" cellPadding="10">
-          <thead>
-            <tr>
-              <th>Area</th>
-              <th>Landmark</th>
-              <th>Description</th>
-              <th>Waste Type</th>
-              <th>Status</th>
-              <th>Date</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
+        {message && <p className="dashboard-message">{message}</p>}
 
-          <tbody>
-            {reports.map((report) => (
-              <tr key={report._id}>
-                <td>{report.area}</td>
-                <td>{report.landmark}</td>
-                <td>{report.description}</td>
-                <td>{report.wasteType}</td>
-                <td>{report.status}</td>
-                <td>
-                  {new Date(report.date).toLocaleDateString()}
-                </td>
-                <td>
-                  {report.status === "Reported" ? (
-                    <>
-                      <button onClick={() => handleEdit(report)}>
-                        Edit
-                      </button>
+        {editingReport && (
+          <div className="atelier-form-wrapper">
+            <form
+              className="atelier-session-form"
+              onSubmit={handleUpdate}
+            >
+              <h3>Edit Waste Report</h3>
 
-                      {" "}
+              <div className="form-grid">
 
-                      <button onClick={() => handleDelete(report._id)}>
-                        Delete
-                      </button>
-                    </>
-                  ) : (
-                    "No actions available"
-                  )}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
+                <div className="form-field">
+                  <label>Area</label>
+                  <input
+                    type="text"
+                    name="area"
+                    value={editingReport.area}
+                    onChange={handleChange}
+                    required
+                  />
+                </div>
+
+                <div className="form-field">
+                  <label>Landmark</label>
+                  <input
+                    type="text"
+                    name="landmark"
+                    value={editingReport.landmark}
+                    onChange={handleChange}
+                    required
+                  />
+                </div>
+
+                <div className="form-field">
+                  <label>Description</label>
+                  <textarea
+                    name="description"
+                    value={editingReport.description}
+                    onChange={handleChange}
+                    minLength="10"
+                    required
+                  />
+                </div>
+
+                <div className="form-field">
+                  <label>Waste Type</label>
+                  <select
+                    name="wasteType"
+                    value={editingReport.wasteType}
+                    onChange={handleChange}
+                    required
+                  >
+                    <option value="Household">Household</option>
+                    <option value="Plastic">Plastic</option>
+                    <option value="Construction">Construction</option>
+                    <option value="Other">Other</option>
+                  </select>
+                </div>
+
+              </div>
+
+              <button type="submit" className="atelier-submit">
+                Save Changes
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setEditingReport(null)}
+              >
+                Cancel
+              </button>
+
+            </form>
+          </div>
+        )}
+
+        {reports.length === 0 ? (
+          <p className="empty-state">No reports found.</p>
+        ) : (
+          <div style={{ overflowX: "auto" }}>
+            <table border="1" cellPadding="10">
+              <thead>
+                <tr>
+                  <th>Area</th>
+                  <th>Landmark</th>
+                  <th>Description</th>
+                  <th>Waste Type</th>
+                  <th>Status</th>
+                  <th>Date</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                {reports.map((report) => (
+                  <tr key={report._id}>
+                    <td>{report.area}</td>
+                    <td>{report.landmark}</td>
+                    <td>{report.description}</td>
+                    <td>{report.wasteType}</td>
+                    <td>{report.status}</td>
+                    <td>
+                      {new Date(report.date).toLocaleDateString()}
+                    </td>
+                    <td>
+                      {report.status === "Reported" ? (
+                        <>
+                          <button onClick={() => handleEdit(report)}>
+                            Edit
+                          </button>
+
+                          {" "}
+
+                          <button onClick={() => handleDelete(report._id)}>
+                            Delete
+                          </button>
+                        </>
+                      ) : (
+                        "No actions available"
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+
+      </div>
     </div>
   );
 }

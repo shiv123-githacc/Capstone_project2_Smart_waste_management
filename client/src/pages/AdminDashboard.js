@@ -14,7 +14,6 @@ function AdminDashboard() {
   });
 
   const [filter, setFilter] = useState("");
-
   const [message, setMessage] = useState("");
 
   const token = localStorage.getItem("token");
@@ -144,94 +143,137 @@ function AdminDashboard() {
   };
 
   return (
-    <div>
-      <h2>Admin Dashboard</h2>
+    <div className="dashboard-page">
+      <div className="dashboard-container">
 
-      <p>{message}</p>
+        <div className="welcome-section">
+          <div>
+            <p className="section-eyebrow">MANAGEMENT PANEL</p>
+            <h2>Admin Dashboard</h2>
+            <p>Monitor and manage all waste collection reports.</p>
+          </div>
+        </div>
 
-      <h3>Report Statistics</h3>
+        {message && (
+          <p className="dashboard-message">{message}</p>
+        )}
 
-      <p>Total Reports: {stats.total}</p>
-      <p>Reported: {stats.reported}</p>
-      <p>In Progress: {stats.inProgress}</p>
-      <p>Collected: {stats.collected}</p>
+        <div className="section-heading">
+          <h3>Report Statistics</h3>
+        </div>
 
-      <hr />
+        <div className="stats-grid">
 
-      <h3>All Waste Reports</h3>
+          <div className="stat-card">
+            <p>Total Reports</p>
+            <h2>{stats.total}</h2>
+          </div>
 
-      <label>Filter by Status: </label>
+          <div className="stat-card pending-card">
+            <p>Reported</p>
+            <h2>{stats.reported}</h2>
+          </div>
 
-      <select
-        value={filter}
-        onChange={(e) => setFilter(e.target.value)}
-      >
-        <option value="">All Reports</option>
-        <option value="Reported">Reported</option>
-        <option value="In Progress">In Progress</option>
-        <option value="Collected">Collected</option>
-      </select>
+          <div className="stat-card minutes-card">
+            <p>In Progress</p>
+            <h2>{stats.inProgress}</h2>
+          </div>
 
-      <br /><br />
+          <div className="stat-card completed-card">
+            <p>Collected</p>
+            <h2>{stats.collected}</h2>
+          </div>
 
-      <table border="1" cellPadding="10">
-        <thead>
-          <tr>
-            <th>Area</th>
-            <th>Landmark</th>
-            <th>Description</th>
-            <th>Waste Type</th>
-            <th>User</th>
-            <th>Status</th>
-            <th>Actions</th>
-          </tr>
-        </thead>
+        </div>
 
-        <tbody>
-          {reports.map((report) => (
-            <tr key={report._id}>
-              <td>{report.area}</td>
-              <td>{report.landmark}</td>
-              <td>{report.description}</td>
-              <td>{report.wasteType}</td>
-              <td>
-                {report.reportedBy?.name || "Unknown"}
-              </td>
-              <td>{report.status}</td>
+        <div className="section-heading">
+          <h3>All Waste Reports</h3>
+        </div>
 
-              <td>
-                {report.status === "Reported" && (
-                  <button
-                    onClick={() =>
-                      updateStatus(report._id, "In Progress")
-                    }
-                  >
-                    Start Progress
-                  </button>
-                )}
+        <div className="form-field">
+          <label>Filter by Status</label>
 
-                {report.status === "In Progress" && (
-                  <button
-                    onClick={() =>
-                      updateStatus(report._id, "Collected")
-                    }
-                  >
-                    Mark Collected
-                  </button>
-                )}
+          <select
+            value={filter}
+            onChange={(e) => setFilter(e.target.value)}
+          >
+            <option value="">All Reports</option>
+            <option value="Reported">Reported</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Collected">Collected</option>
+          </select>
+        </div>
 
-                {" "}
+        <br />
 
-                <button onClick={() => deleteReport(report._id)}>
-                  Delete
-                </button>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+        {reports.length === 0 ? (
+          <div className="empty-state">
+            <p>No reports found.</p>
+          </div>
+        ) : (
+          <div style={{ overflowX: "auto" }}>
+            <table border="1" cellPadding="10">
+              <thead>
+                <tr>
+                  <th>Area</th>
+                  <th>Landmark</th>
+                  <th>Description</th>
+                  <th>Waste Type</th>
+                  <th>User</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
 
-      {reports.length === 0 && <p>No reports found.</p>}
+              <tbody>
+                {reports.map((report) => (
+                  <tr key={report._id}>
+                    <td>{report.area}</td>
+                    <td>{report.landmark}</td>
+                    <td>{report.description}</td>
+                    <td>{report.wasteType}</td>
+                    <td>
+                      {report.reportedBy?.name || "Unknown"}
+                    </td>
+                    <td>{report.status}</td>
+
+                    <td>
+                      {report.status === "Reported" && (
+                        <button
+                          onClick={() =>
+                            updateStatus(report._id, "In Progress")
+                          }
+                        >
+                          Start Progress
+                        </button>
+                      )}
+
+                      {report.status === "In Progress" && (
+                        <button
+                          onClick={() =>
+                            updateStatus(report._id, "Collected")
+                          }
+                        >
+                          Mark Collected
+                        </button>
+                      )}
+
+                      {" "}
+
+                      <button
+                        onClick={() => deleteReport(report._id)}
+                      >
+                        Delete
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+
+      </div>
     </div>
   );
 }

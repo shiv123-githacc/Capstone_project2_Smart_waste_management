@@ -38,7 +38,7 @@ function ReportGarbage() {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            "Authorization": `Bearer ${token}`
+            Authorization: `Bearer ${token}`
           },
           body: JSON.stringify(formData)
         }
@@ -64,59 +64,92 @@ function ReportGarbage() {
   };
 
   return (
-    <div>
-      <h2>Report Garbage</h2>
+    <div className="dashboard-page">
+      <div className="dashboard-container">
 
-      <form onSubmit={handleSubmit}>
-        <input
-          type="text"
-          name="area"
-          placeholder="Enter area"
-          value={formData.area}
-          onChange={handleChange}
-          required
-        />
-        <br /><br />
+        <div className="welcome-section">
+          <div>
+            <p className="section-eyebrow">COMMUNITY CLEANLINESS</p>
+            <h2>Report Garbage</h2>
+            <p>Help keep your surroundings clean by reporting waste.</p>
+          </div>
+        </div>
 
-        <input
-          type="text"
-          name="landmark"
-          placeholder="Enter landmark"
-          value={formData.landmark}
-          onChange={handleChange}
-          required
-        />
-        <br /><br />
+        <div className="atelier-form-wrapper">
+          <form
+            className="atelier-session-form"
+            onSubmit={handleSubmit}
+          >
 
-        <textarea
-          name="description"
-          placeholder="Describe the waste problem (minimum 10 characters)"
-          value={formData.description}
-          onChange={handleChange}
-          minLength="10"
-          required
-        />
-        <br /><br />
+            <h3 className="section-heading">Waste Report Details</h3>
 
-        <label>Waste Type:</label>
+            <div className="form-grid">
 
-        <select
-          name="wasteType"
-          value={formData.wasteType}
-          onChange={handleChange}
-        >
-          <option value="Household">Household</option>
-          <option value="Plastic">Plastic</option>
-          <option value="Construction">Construction</option>
-          <option value="Other">Other</option>
-        </select>
+              <div className="form-field">
+                <label>Area</label>
+                <input
+                  type="text"
+                  name="area"
+                  placeholder="Enter area"
+                  value={formData.area}
+                  onChange={handleChange}
+                  required
+                />
+              </div>
 
-        <br /><br />
+              <div className="form-field">
+                <label>Landmark</label>
+                <input
+                  type="text"
+                  name="landmark"
+                  placeholder="Enter landmark"
+                  value={formData.landmark}
+                  onChange={handleChange}
+                  required
+                />
+              </div>
 
-        <button type="submit">Submit Report</button>
-      </form>
+              <div className="form-field">
+                <label>Description</label>
+                <textarea
+                  name="description"
+                  placeholder="Describe the waste problem (minimum 10 characters)"
+                  value={formData.description}
+                  onChange={handleChange}
+                  minLength="10"
+                  required
+                />
+              </div>
 
-      <p>{message}</p>
+              <div className="form-field">
+                <label>Waste Type</label>
+                <select
+                  name="wasteType"
+                  value={formData.wasteType}
+                  onChange={handleChange}
+                  required
+                >
+                  <option value="Household">Household</option>
+                  <option value="Plastic">Plastic</option>
+                  <option value="Construction">Construction</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+
+            </div>
+
+            <button type="submit" className="atelier-submit">
+              Submit Report
+            </button>
+
+            {message && (
+              <p className="dashboard-message">{message}</p>
+            )}
+
+          </form>
+        </div>
+
+      </div>
     </div>
   );
 }

@@ -39,6 +39,7 @@ function Register() {
 
       if (response.ok) {
         setMessage("Registration successful!");
+
         setFormData({
           name: "",
           email: "",
@@ -57,49 +58,52 @@ function Register() {
   };
 
   return (
-    <div>
-      <h2>User Registration</h2>
+    <div className="auth-container">
+      <div className="auth-card">
 
-      <form onSubmit={handleSubmit}>
-        <input
-          type="text"
-          name="name"
-          placeholder="Enter your name"
-          value={formData.name}
-          onChange={handleChange}
-          required
-        />
-        <br /><br />
+        <h2>User Registration</h2>
 
-        <input
-          type="email"
-          name="email"
-          placeholder="Enter your email"
-          value={formData.email}
-          onChange={handleChange}
-          required
-        />
-        <br /><br />
+        <form onSubmit={handleSubmit}>
 
-        <input
-          type="password"
-          name="password"
-          placeholder="Enter password (minimum 6 characters)"
-          value={formData.password}
-          onChange={handleChange}
-          minLength="6"
-          required
-        />
-        <br /><br />
+          <input
+            type="text"
+            name="name"
+            placeholder="Enter your name"
+            value={formData.name}
+            onChange={handleChange}
+            required
+          />
 
-        <button type="submit">Register</button>
-      </form>
+          <input
+            type="email"
+            name="email"
+            placeholder="Enter your email"
+            value={formData.email}
+            onChange={handleChange}
+            required
+          />
 
-      <p>{message}</p>
+          <input
+            type="password"
+            name="password"
+            placeholder="Enter password (minimum 6 characters)"
+            value={formData.password}
+            onChange={handleChange}
+            minLength="6"
+            required
+          />
 
-      <p>
-        Already have an account? <Link to="/login">Login</Link>
-      </p>
+          <button type="submit">Register</button>
+
+        </form>
+
+        <p>{message}</p>
+
+        <p>
+          Already have an account? <Link to="/login">Login</Link>
+        </p>
+
+      </div>
     </div>
   );
 }
